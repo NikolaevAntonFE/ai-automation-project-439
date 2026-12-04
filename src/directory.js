@@ -1,0 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const listFiles = (directory) => fs.readdirSync(directory, { withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    return { path: fullPath, name: entry.name, extension: path.extname(entry.name).toLowerCase(), size: fs.statSync(fullPath).size };
+  });

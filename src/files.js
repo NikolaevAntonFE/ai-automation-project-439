@@ -1,3 +1,7 @@
-export default (directory, out) => {
-  console.log(`Команда files, папка ${directory}, результат в ${out}`);
+import { listFiles } from './directory.js';
+
+export default (directory, _out) => {
+  const files = listFiles(directory);
+  console.log(`Файлов найдено: ${files.length}`);
+  return files;
 };
