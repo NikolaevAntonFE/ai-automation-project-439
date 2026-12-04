@@ -1,0 +1,5 @@
+node_modules/
+company-files/
+out/
+coverage/
+*.log

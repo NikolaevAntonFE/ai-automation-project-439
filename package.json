@@ -1,0 +1,20 @@
+{
+  "name": "@hexlet/code",
+  "version": "1.0.0",
+  "description": "Автоматизация разбора документов и контактов компании",
+  "type": "module",
+  "bin": {
+    "file-automation": "bin/file-automation.js"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^10.16.0"
+  }
+}
