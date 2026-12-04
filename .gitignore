@@ -3,3 +3,4 @@ company-files/
 out/
 coverage/
 *.log
+data-source/

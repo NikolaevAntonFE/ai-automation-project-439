@@ -2,6 +2,7 @@ import { readContacts } from './contact-reader.js';
 import { normalizeContacts } from './normalization.js';
 import { mergeContacts } from './contact-merge.js';
 import { writeCsv } from './output.js';
+import { contactReport, writeReports } from './reports.js';
 
 export default (directory, out) => {
   const data = readContacts(directory);
@@ -16,5 +17,7 @@ export default (directory, out) => {
   const rows = merged.contacts.map((contact) => [contact.name, contact.phone, contact.email, contact.sources.join('; ')]);
   const tablePath = writeCsv(out, 'contacts.csv', ['имя', 'телефон', 'почта', 'источники'], rows);
   console.log(`Таблица: ${tablePath}`);
-  return { ...data, ...normalized, ...merged };
+  const result = { ...data, ...normalized, ...merged, totalRecords: data.contacts.length };
+  writeReports(out, contactReport(result));
+  return result;
 };

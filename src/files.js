@@ -4,10 +4,12 @@ import { findDuplicates } from './duplicates.js';
 import fs from 'node:fs';
 import { parseTable } from './table.js';
 import { writeCsv } from './output.js';
+import { fileReport, writeReports } from './reports.js';
 
 export default (directory, out) => {
   const { files, duplicates, groups } = findDuplicates(listFiles(directory).map(classify));
-  printFileSummary(countFiles(files));
+  const summary = countFiles(files);
+  printFileSummary(summary);
   console.log(`Дубликатов найдено: ${duplicates} в ${groups} группах`);
   const rows = files.map((file) => {
     const table = file.type === 'табличный документ' && file.status === 'документ'
@@ -18,5 +20,6 @@ export default (directory, out) => {
   const registryPath = writeCsv(out, 'registry.csv',
     ['путь', 'имя', 'тип', 'размер', 'хеш', 'статус', 'основная копия', 'строк', 'колонки'], rows);
   console.log(`Реестр: ${registryPath}`);
+  writeReports(out, fileReport(directory, files, summary, duplicates, groups));
   return files;
 };
