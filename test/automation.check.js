@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { parseTable } from '../src/table.js';
 import { cleanValue, normalizePhone, normalizeEmail, normalizeName, normalizeContacts } from '../src/normalization.js';
 import { mergeContacts } from '../src/contact-merge.js';
@@ -17,8 +18,11 @@ const workspace = (t) => {
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   return directory;
 };
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+const trainingDirectory = path.join(projectRoot, 'company-files');
 const execute = (command, directory, out) => spawnSync(process.execPath,
-  ['bin/file-automation.js', command, directory, '--out', out], { encoding: 'utf8' });
+  [path.join(projectRoot, 'bin/file-automation.js'), command, directory, '--out', out],
+  { encoding: 'utf8', cwd: projectRoot });
 
 test('CSV supports BOM, semicolons, quoted commas and shorter records', () => {
   const table = parseTable('\uFEFFИмя;Телефон\n"Иван, Петров";123\nАня\n', '.csv');
@@ -144,13 +148,13 @@ test('missing input folder produces nonzero exit', (t) => {
   const directory = workspace(t);
   assert.notEqual(execute('files', path.join(directory, 'missing'), path.join(directory, 'out')).status, 0);
 });
-test('official training data matches all documented totals', { skip: !fs.existsSync('company-files') }, (t) => {
+test('official training data matches all documented totals', { skip: !fs.existsSync(trainingDirectory) }, (t) => {
   const out = workspace(t);
-  const files = execute('files', './company-files', out);
+  const files = execute('files', trainingDirectory, out);
   assert.equal(files.status, 0, files.stderr);
   assert.match(files.stdout, /Файлов найдено: 40/);
   assert.match(files.stdout, /Дубликатов найдено: 5 в 3 группах/);
-  const contacts = execute('contacts', './company-files', out);
+  const contacts = execute('contacts', trainingDirectory, out);
   assert.equal(contacts.status, 0, contacts.stderr);
   assert.match(contacts.stdout, /Выгрузок прочитано: 5, записей: 155/);
   assert.match(contacts.stdout, /Уникальных контактов: 117/);
